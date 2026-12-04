@@ -1,0 +1,49 @@
+---
+import { SITE } from '../data/site';
+const { heading = 'Medios de pago' } = Astro.props;
+---
+<section class="payment-section" aria-label={heading}>
+  <p class="section-label">{heading}</p>
+  <div class="payment-grid">
+    {SITE.mediosDePago.map((pay) => (
+      <div class="pay-card">
+        <div class="pay-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" set:html={pay.icon}></svg>
+        </div>
+        <div class="pay-info">
+          <p class="pay-label">{pay.label}</p>
+          <p class="pay-value">{pay.value}</p>
+        </div>
+        <button
+          type="button"
+          class="copy-btn"
+          data-copy={pay.copyValue}
+          aria-label={`Copiar ${pay.label}: ${pay.value}`}
+        >
+          Copiar
+        </button>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.getAttribute('data-copy');
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const prev = btn.textContent;
+        btn.textContent = '¡Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = prev || 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      } catch {
+        // Fallback silencioso si el navegador bloquea el portapapeles
+      }
+    });
+  });
+</script>

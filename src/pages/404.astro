@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+---
+<Layout
+  title={`Página no encontrada · ${SITE.name}`}
+  description="No encontramos la página que buscabas. Explora el catálogo de accesorios intencionados de Kindi."
+>
+  <section class="not-found wrap-narrow">
+    <p class="eyebrow">404</p>
+    <h1 class="brand page-title">Esta página no está disponible</h1>
+    <div class="divider"></div>
+    <p class="subtext">Puede que el enlace haya cambiado o la pieza ya no esté en el catálogo. Te invitamos a seguir explorando Kindi.</p>
+    <div class="hero-actions" style="justify-content:center;margin-top:28px;">
+      <a class="btn-primary" href="/productos">Ver catálogo</a>
+      <a class="btn-outline" href="/">Ir al inicio</a>
+    </div>
+  </section>
+</Layout>

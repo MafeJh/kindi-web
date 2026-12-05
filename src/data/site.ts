@@ -22,7 +22,7 @@ export const SITE = {
   tagline: 'Accesorios intencionados',
   motto: 'Hechos para brillar en equilibrio',
   description:
-    'Accesorios intencionados con cuarzos terapéuticos y sesiones de sanación energética. Entregas en Sabaneta y Medellín, y envíos a toda Colombia.',
+    'Accesorios intencionados con cuarzos terapéuticos y servicios de armonización energética. Entregas en Sabaneta y Medellín, y envíos a toda Colombia.',
   url: 'https://kindi-web.netlify.app',
   defaultOgImage: '/images/productos/pulsera_cuarzo_en_corazon.jpg',
   whatsappNumber: '573197079603',

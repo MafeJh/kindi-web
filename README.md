@@ -1,6 +1,6 @@
 # Kindi Web
 
-Sitio oficial de **Kindi** (accesorios intencionados + servicios de sanación energética), construido con Astro y desplegado en Netlify.
+Sitio oficial de **Kindi** (accesorios intencionados + servicios de armonización energética), construido con Astro y desplegado en Netlify.
 
 Consulta también [MARCA.md](./MARCA.md) para la guía viva de colores, tipografía, envíos y ritmo de Instagram (`@soplo_de_kindi`).
 
@@ -14,7 +14,7 @@ src/
   data/
     site.ts               ← configuración central (WhatsApp, pagos, envíos, intenciones)
     productos.json        ← catálogo de productos
-    servicios.json        ← servicios de sanación y precios
+    servicios.json        ← servicios de armonización energética y precios
   components/
     Header.astro
     Footer.astro
@@ -26,7 +26,7 @@ src/
     index.astro           (Inicio con hero visual, intenciones y destacados)
     productos.astro       (Catálogo con filtro por categoría, intención y orden)
     productos/[slug].astro (Página individual compartible para cada pieza)
-    servicios.astro       (Servicios de sanación)
+    servicios.astro       (Servicios de armonización energética)
     como-comprar.astro    (Paso a paso, envíos, pagos y cuidados)
     404.astro             (Página de error personalizada)
   styles/

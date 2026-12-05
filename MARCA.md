@@ -11,7 +11,7 @@ Guía viva para mantener coherencia total entre el sitio web (`kindi-web`), la f
 - **Lema**: *Hechos para brillar en equilibrio*
 - **Qué ofrecemos**:
   1. Accesorios inspirados en la naturaleza y joyería con cuarzos terapéuticos con intención espiritual.
-  2. Servicios de sanación energética (tarot, radiestesia, nivelación de chakras, limpieza de espacios y Reiki).
+  2. Servicios de armonización energética (guía y consejo, radiestesia, nivelación de chakras, limpieza de espacios y Reiki).
 - **Tono de voz**: Cercano, sereno, luminoso y cálido. Nunca agresivo ni comercial frío; acompañamos, explicamos la intención y asesoramos de forma humana.
 
 ---
@@ -61,4 +61,4 @@ Guía viva para mantener coherencia total entre el sitio web (`kindi-web`), la f
 
 1. **Lunes — Educación espiritual / Intención de la semana**: significado de un cuarzo, guía de limpieza energética o mensaje de intención + enlace a `/productos?intencion=...`.
 2. **Miércoles — Pieza protagonista**: foto o Reel corto de 1 accesorio + historia con link directo a `/productos/<slug>`.
-3. **Viernes — Servicios o detrás de cámaras**: explicación cercana de una sesión de sanación, ritual de empaque o respuesta a dudas frecuentes.
+3. **Viernes — Servicios o detrás de cámaras**: explicación cercana de una sesión de armonización energética, ritual de empaque o respuesta a dudas frecuentes.

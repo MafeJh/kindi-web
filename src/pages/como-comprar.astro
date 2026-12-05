@@ -1,83 +1,120 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PaymentMethods from '../components/PaymentMethods.astro';
+import { SITE } from '../data/site';
 
 const pasos = [
   {
     numero: '01',
     titulo: 'Explora el catálogo',
-    texto: 'Entra a Productos o Servicios y mira las piezas y sesiones disponibles. Puedes filtrar por categoría o buscar por nombre en Productos.',
+    texto: 'Entra a Productos o Servicios y elige las piezas o sesiones que resuenen contigo. Puedes filtrar por categoría, buscar por nombre o explorar según la intención espiritual que necesites.',
   },
   {
     numero: '02',
     titulo: 'Escríbenos por WhatsApp',
-    texto: 'En cada producto o servicio hay un botón "Consultar" o "Agendar" que abre WhatsApp con un mensaje ya listo, indicando qué te interesa.',
+    texto: 'Cada pieza tiene un botón "Consultar" y también puedes armar una lista con varias piezas para enviarnos todo en un solo mensaje por WhatsApp.',
   },
   {
     numero: '03',
-    titulo: 'Confirma disponibilidad y datos de envío',
-    texto: 'Por WhatsApp confirmamos si la pieza está disponible, resolvemos tus dudas y coordinamos los detalles de entrega o de tu sesión.',
+    titulo: 'Confirma disponibilidad y entrega',
+    texto: 'Por WhatsApp confirmamos disponibilidad, resolvemos tus dudas y coordinamos el domicilio en Sabaneta o Medellín, o tu envío nacional.',
   },
   {
     numero: '04',
     titulo: 'Realiza el pago',
-    texto: 'Transfiere el valor a Nequi, Bancolombia o Llave (los datos están en la página de Servicios y en la confirmación por WhatsApp).',
+    texto: 'Transfiere el valor a Nequi, Ahorros Bancolombia o Llave usando los datos que encuentras justo aquí abajo.',
   },
   {
     numero: '05',
     titulo: 'Envía el comprobante',
-    texto: 'Manda la captura o comprobante de la transferencia por WhatsApp para confirmar tu pedido o cita.',
+    texto: 'Manda la captura o comprobante de la transferencia por WhatsApp para dejar confirmado tu pedido o tu cita.',
   },
 ];
 ---
-<Layout title="Cómo comprar · Kindi" current="como-comprar">
+<Layout
+  title={`Cómo comprar · ${SITE.name}`}
+  description="Paso a paso para comprar tus accesorios intencionados Kindi. Entregas en Sabaneta y Medellín por Uber/DiDi y envíos nacionales por Interrapidísimo."
+  current="como-comprar"
+>
   <section class="page-hero">
-    <p class="brand" style="font-size:38px;">Cómo comprar</p>
+    <p class="eyebrow">Guía de compra</p>
+    <h1 class="brand page-title">Cómo comprar</h1>
     <div class="divider"></div>
-    <p class="subtext">Comprar en Kindi es simple: todo el proceso se coordina por WhatsApp, paso a paso.</p>
+    <p class="subtext">Comprar en Kindi es simple y cercano: todo el proceso se coordina paso a paso por WhatsApp.</p>
   </section>
 
   <div class="wrap-narrow">
     <div class="steps">
-      {pasos.map(p => (
+      {pasos.map((p) => (
         <div class="step">
           <span class="step-num">{p.numero}</span>
           <div>
-            <p class="step-title">{p.titulo}</p>
+            <h2 class="step-title">{p.titulo}</h2>
             <p class="step-text">{p.texto}</p>
           </div>
         </div>
       ))}
     </div>
 
-    <div class="payment-section">
-      <p class="section-label">Importante</p>
-      <div class="pay-card" style="max-width:520px;margin:0 auto;">
-        <div class="pay-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8a6f3a" stroke-width="1.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
-        <div>
-          <p class="pay-label">Tu pedido se confirma con el comprobante</p>
-          <p class="step-text" style="margin:4px 0 0;">Ninguna compra queda confirmada hasta que enviamos y recibimos el comprobante de pago por WhatsApp.</p>
+    <section class="shipping-section" aria-labelledby="envios-heading">
+      <p class="section-label" id="envios-heading">Envíos y entregas</p>
+      <div class="shipping-grid">
+        <div class="info-card">
+          <div class="pay-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          </div>
+          <div>
+            <h3 class="info-card-title">Sabaneta y Medellín</h3>
+            <p class="step-text">{SITE.envios.local}</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="pay-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7v-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
+          </div>
+          <div>
+            <h3 class="info-card-title">Envíos a toda Colombia</h3>
+            <p class="step-text">{SITE.envios.nacional}</p>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div class="notice-card" style="margin-top:16px;">
+        <div class="pay-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        </div>
+        <div>
+          <p class="pay-label">Costo de envío</p>
+          <p class="step-text" style="margin-top:4px;">
+            {SITE.envios.politica}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <PaymentMethods heading="Medios de pago" />
+
+    <section class="payment-section" aria-label="Confirmación y cuidados">
+      <div class="notice-card">
+        <div class="pay-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+        <div>
+          <p class="pay-label">Importante · Confirmación de pedido</p>
+          <p class="step-text" style="margin-top:4px;">
+            Ninguna compra ni cita queda confirmada hasta recibir el comprobante de pago por WhatsApp.
+          </p>
+        </div>
+      </div>
+
+      <div class="care-box">
+        <h2 class="care-title">Cuidados de tus accesorios y cuarzos</h2>
+        <ul class="care-list">
+          <li><strong>Brillo duradero:</strong> evita aplicar perfume, alcohol o cremas directamente sobre piezas en baño cover gold y retíralas antes de entrar al mar o piscina.</li>
+          <li><strong>Almacenamiento:</strong> guárdalas por separado en un lugar seco para conservar su acabado.</li>
+          <li><strong>Limpieza energética:</strong> limpia tus cuarzos con humo de incienso, palo santo o apoyándolos sobre selenita.</li>
+        </ul>
+      </div>
+    </section>
   </div>
 </Layout>
-
-<style>
-  .steps{display:flex;flex-direction:column;gap:0;margin-top:44px;}
-  .step{
-    display:flex;gap:22px;align-items:flex-start;
-    padding:22px 0;border-bottom:1px solid var(--line);
-  }
-  .step:last-child{border-bottom:none;}
-  .step-num{
-    font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;
-    color:var(--gold);flex-shrink:0;width:44px;
-  }
-  .step-title{
-    font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;
-    color:var(--ink);margin:0 0 6px;
-  }
-  .step-text{
-    font-size:13.5px;color:var(--ink-soft);line-height:1.6;font-weight:300;margin:0;
-  }
-</style>

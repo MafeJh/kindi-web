@@ -1,37 +1,197 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import servicios from '../data/servicios.json';
+import {
+  SITE,
+  INTENCIONES,
+  CAT_LABELS,
+  getVisibleProducts,
+  getIntentLabel,
+} from '../data/site';
+
+const productos = getVisibleProducts();
+
+// Intenciones que tienen al menos 1 producto visible
+const intencionesActivas = Object.values(INTENCIONES)
+  .map((intent) => ({
+    ...intent,
+    count: productos.filter((p) => p.intencion === intent.key).length,
+  }))
+  .filter((i) => i.count > 0);
+
+// Selección curada de piezas destacadas variadas (si existen por slug)
+const featuredSlugs = [
+  'pulsera-corazon-cuarzo',
+  'anillo-amatista',
+  'manilla-arcangel-miguel',
+  'cuarzo-cristal-y-siete-chakras',
+];
+const destacados = featuredSlugs
+  .map((slug) => productos.find((p) => p.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+const heroPhotos = [
+  productos.find((p) => p.slug === 'pulsera-corazon-cuarzo') ?? productos[0],
+  productos.find((p) => p.slug === 'anillo-amatista') ?? productos[1],
+  productos.find((p) => p.slug === 'manilla-arcangel-miguel') ?? productos[2],
+];
+
+const serviciosPreview = servicios.slice(0, 3);
 ---
-<Layout title="Kindi · Accesorios intencionados y sanación energética" current="inicio">
-  <section class="home-hero">
-    <svg class="hummingbird" viewBox="0 0 64 64" fill="none" stroke="#7C8A5C" stroke-width="1.4">
-      <path d="M20 34c-6-2-11-8-13-14 6-1 12 2 15 7"/>
-      <path d="M20 34c4-10 14-16 24-15-2 9-9 17-19 19"/>
-      <circle cx="27" cy="28" r="2.2" fill="#7C8A5C" stroke="none"/>
-      <path d="M25 30c-4 5-5 12-2 19 5-3 9-9 9-15"/>
-      <path d="M32 33l14 6"/>
-    </svg>
-    <p class="brand">Kindi</p>
-    <p class="tagline">Accesorios intencionados</p>
-    <div class="divider"></div>
-    <p class="subtext">Piezas inspiradas en la naturaleza y sesiones de sanación energética, hechas para acompañarte a brillar en equilibrio.</p>
+<Layout
+  title={`${SITE.name} · ${SITE.tagline} y armonización energética`}
+  description={SITE.description}
+  current="inicio"
+>
+  <section class="hero-split">
+    <div class="hero-copy">
+      <p class="eyebrow">{SITE.tagline}</p>
+      <h1 class="hero-title">
+        Piezas que te acompañan a <em>brillar en equilibrio</em>
+      </h1>
+      <p class="hero-sub">
+        Accesorios inspirados en la naturaleza, cuarzos terapéuticos con intención y sesiones de armonización energética hechos con amor.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="/productos">Explorar catálogo</a>
+        <a class="btn-outline" href="/servicios">Servicios de armonización</a>
+      </div>
+      <div class="hero-trust">
+        <span>Envíos en Sabaneta, Medellín y toda Colombia</span>
+        <span aria-hidden="true">·</span>
+        <span>Envío gratis en compras superiores a $150.000</span>
+      </div>
+    </div>
+
+    <div class="hero-gallery" aria-label="Muestra de accesorios Kindi">
+      {heroPhotos[0] && (
+        <a class="hero-photo hero-photo-main" href={`/productos/${heroPhotos[0].slug}`}>
+          <img src={heroPhotos[0].imagen} alt={heroPhotos[0].nombre} loading="eager" />
+          <span class="hero-caption">{heroPhotos[0].nombre}</span>
+        </a>
+      )}
+      <div class="hero-photo-stack">
+        {heroPhotos[1] && (
+          <a class="hero-photo" href={`/productos/${heroPhotos[1].slug}`}>
+            <img src={heroPhotos[1].imagen} alt={heroPhotos[1].nombre} loading="eager" />
+            <span class="hero-caption">{heroPhotos[1].nombre}</span>
+          </a>
+        )}
+        {heroPhotos[2] && (
+          <a class="hero-photo" href={`/productos/${heroPhotos[2].slug}`}>
+            <img src={heroPhotos[2].imagen} alt={heroPhotos[2].nombre} loading="eager" />
+            <span class="hero-caption">{heroPhotos[2].nombre}</span>
+          </a>
+        )}
+      </div>
+    </div>
   </section>
 
-  <div class="home-links">
-    <a class="home-card" href="/productos">
-      <div class="home-card-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#4E5A38" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 4v4M12 16v4"/></svg>
+  <section class="home-section wrap" aria-labelledby="intenciones-heading">
+    <div class="section-head">
+      <p class="section-label">Encuentra tu energía</p>
+      <h2 id="intenciones-heading" class="section-title">Explora por intención</h2>
+      <div class="divider"></div>
+      <p class="subtext">Elige la intención que deseas acompañar hoy y descubre las piezas y cristales pensados para ese momento.</p>
+    </div>
+
+    <div class="intent-grid">
+      {intencionesActivas.map((intent) => (
+        <a class="intent-card" href={`/productos?intencion=${intent.key}`}>
+          <span class="intent-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" set:html={intent.icon}></svg>
+          </span>
+          <h3 class="intent-name">{intent.label}</h3>
+          <p class="intent-desc">{intent.subtitle}</p>
+          <span class="intent-count">
+            {intent.count} {intent.count === 1 ? 'pieza' : 'piezas'} →
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="home-section wrap" aria-labelledby="destacados-heading">
+    <div class="section-head-row">
+      <div>
+        <p class="section-label" style="text-align:left;margin-bottom:8px;">Selección Kindi</p>
+        <h2 id="destacados-heading" class="section-title" style="text-align:left;margin:0;">Piezas destacadas</h2>
       </div>
-      <h2>Productos</h2>
-      <p>Cadenas, aretas, manillas y anillos, algunos con cuarzos terapéuticos.</p>
-      <span class="cta">Ver catálogo →</span>
-    </a>
-    <a class="home-card" href="/servicios">
-      <div class="home-card-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#4E5A38" stroke-width="1.5"><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="11" r="1.6"/><circle cx="12" cy="16" r="1.6"/><circle cx="12" cy="21" r="1.6"/></svg>
+      <a class="text-link" href="/productos">Ver todo el catálogo ({productos.length}) →</a>
+    </div>
+
+    <div class="grid">
+      {destacados.map((p) => (
+        <article class="card">
+          <a class="thumb" href={`/productos/${p.slug}`}>
+            {p.intencion && <span class="intent-chip">{getIntentLabel(p.intencion)}</span>}
+            <img src={p.imagen} alt={p.nombre} loading="lazy" class="main-img" />
+          </a>
+          <div class="card-body">
+            <div class="card-cat">{CAT_LABELS[p.categoria] || p.categoria}</div>
+            <h3 class="card-name">
+              <a href={`/productos/${p.slug}`}>{p.nombre}</a>
+            </h3>
+            <p class="card-desc">{p.descripcion}</p>
+            <div class="card-footer">
+              <span class="card-price">{p.precio}</span>
+              <a class="card-btn" href={`/productos/${p.slug}`}>Ver pieza</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="brand-band" aria-labelledby="esencia-heading">
+    <div class="wrap-narrow brand-band-inner">
+      <p class="eyebrow eyebrow-light">Nuestra esencia</p>
+      <h2 id="esencia-heading" class="brand-band-title">
+        Más que un accesorio, un recordatorio de tu equilibrio
+      </h2>
+      <p class="brand-band-text">
+        En Kindi seleccionamos cada pieza, cristal y baño dorado pensando en acompañarte en lo cotidiano. Te asesoramos directamente por WhatsApp para elegir la intención ideal para ti o para regalar.
+      </p>
+      <div class="brand-pillars">
+        <div class="pillar">
+          <span class="pillar-num">01</span>
+          <p><strong>Asesoría cercana</strong><br/>Te ayudamos a elegir según la energía que buscas.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-num">02</span>
+          <p><strong>Entregas ágiles</strong><br/>Domicilios por Uber o DiDi en Sabaneta y Medellín.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-num">03</span>
+          <p><strong>A toda Colombia</strong><br/>Envíos seguros por Interrapidísimo a tu ciudad.</p>
+        </div>
       </div>
-      <h2>Servicios</h2>
-      <p>Lecturas de tarot, limpiezas energéticas y nivelación de chakras.</p>
-      <span class="cta">Ver servicios →</span>
-    </a>
-  </div>
+      <a class="btn-light" href="/como-comprar">Conocer cómo comprar</a>
+    </div>
+  </section>
+
+  <section class="home-section wrap-narrow" aria-labelledby="servicios-heading">
+    <div class="section-head">
+      <p class="section-label">Armonización energética</p>
+      <h2 id="servicios-heading" class="section-title">Servicios de armonización</h2>
+      <div class="divider"></div>
+      <p class="subtext">Acompañamiento personalizado con guías y consejos, radiestesia, cristales y Reiki para liberar bloqueos y armonizar tu energía.</p>
+    </div>
+
+    <div class="home-services-grid">
+      {serviciosPreview.map((s) => (
+        <div class="home-service-card">
+          <div class="home-service-top">
+            <h3>{s.nombre}</h3>
+            <span class="service-price">{s.precio}</span>
+          </div>
+          <p>{s.descripcion}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="section-cta-center">
+      <a class="btn-outline" href="/servicios">Ver todos los servicios ({servicios.length}) →</a>
+    </div>
+  </section>
 </Layout>

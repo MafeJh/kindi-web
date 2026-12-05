@@ -1,9 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import todosLosProductos from '../data/productos.json';
+import {
+  SITE,
+  INTENCIONES,
+  CAT_LABELS,
+  getVisibleProducts,
+  getIntentLabel,
+} from '../data/site';
 
-// Ocultar piezas sin foto hasta que se entregue la imagen.
-const productos = todosLosProductos.filter(p => p.imagen);
+const productos = getVisibleProducts();
 
 const categorias = [
   { key: 'todos', label: 'Todos', icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' },
@@ -16,135 +21,304 @@ const categorias = [
   { key: 'cuarzos', label: 'Cuarzos', icon: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l-2.5 6 5.5 12 5.5-12L15 3"/>' },
 ];
 
-const catLabels = {
-  cadenas: 'cadenas',
-  aretas: 'aretas',
-  manillas: 'manillas',
-  anillos: 'anillos',
-  sets: 'sets',
-  dijes: 'dijes y piedras',
-};
-
-const intentIcons = {
-  amor: '<path d="M12 20s-8-5-8-11a5 5 0 019-3 5 5 0 019 3c0 6-8 11-8 11z"/>',
-  calma: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
-  abundancia: '<circle cx="12" cy="12" r="7"/><path d="M12 8v8M9 11h6M9 14h6"/>',
-  proteccion: '<path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/>',
-  claridad: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8"/>',
-  vitalidad: '<path d="M12 3v18M6 8l6-5 6 5M6 16l6 5 6-5"/>',
-};
+const intencionesActivas = Object.values(INTENCIONES).filter((intent) =>
+  productos.some((p) => p.intencion === intent.key)
+);
 ---
-<Layout title="Productos · Kindi" current="productos">
+<Layout
+  title={`Productos · ${SITE.name}`}
+  description="Explora el catálogo de accesorios intencionados, cuarzos terapéuticos, manillas, anillos, cadenas y aretas de Kindi."
+  current="productos"
+>
   <section class="page-hero">
-    <p class="brand" style="font-size:38px;">Nuestros productos</p>
+    <p class="eyebrow">Catálogo</p>
+    <h1 class="brand page-title">Nuestros productos</h1>
     <div class="divider"></div>
-    <p class="subtext">Algunas piezas llevan cuarzos terapéuticos con una intención especial para acompañarte.</p>
+    <p class="subtext">Filtra por categoría o por la intención espiritual que quieres acompañar hoy. Toca cualquier pieza para verla en detalle.</p>
   </section>
 
   <div class="wrap">
-    <nav class="cat-rail" id="catRail">
+    <nav class="cat-rail" id="catRail" aria-label="Filtrar por categoría">
       {categorias.map((cat, i) => (
-        <button class={`cat-item ${i === 0 ? 'active' : ''}`} data-cat={cat.key}>
-          <span class="cat-circle"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" set:html={cat.icon}></svg></span>
+        <button type="button" class={`cat-item ${i === 0 ? 'active' : ''}`} data-cat={cat.key}>
+          <span class="cat-circle"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" set:html={cat.icon} aria-hidden="true"></svg></span>
           <span class="cat-label">{cat.label}</span>
         </button>
       ))}
     </nav>
 
-    <div class="toolbar">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-        <input type="text" id="searchInput" placeholder="Buscar por nombre o intención..." />
+    <div class="intent-filter-wrap" aria-label="Filtrar por intención espiritual">
+      <span class="filter-caption">Intención:</span>
+      <div class="intent-pills" id="intentRail">
+        <button type="button" class="intent-pill active" data-intent="todas">Todas</button>
+        {intencionesActivas.map((intent) => (
+          <button type="button" class="intent-pill" data-intent={intent.key}>
+            {intent.label}
+          </button>
+        ))}
       </div>
     </div>
 
-    <p class="count-line" id="countLine">{productos.length} piezas</p>
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input type="search" id="searchInput" placeholder="Buscar por nombre, cuarzo o intención..." aria-label="Buscar productos" />
+      </div>
+      <div class="sort-box">
+        <label for="sortSelect" class="sr-only">Ordenar productos</label>
+        <select id="sortSelect" aria-label="Ordenar productos">
+          <option value="default">Orden: Destacados</option>
+          <option value="price-asc">Precio: menor a mayor</option>
+          <option value="price-desc">Precio: mayor a menor</option>
+        </select>
+      </div>
+    </div>
 
-    <div class="grid" id="grid">
-      {productos.map(p => (
-        <div class="card" data-cat={[p.categoria, ...(p.tags || [])].join(' ')} data-search={`${p.nombre} ${p.descripcion} ${p.intencion || ''}`.toLowerCase()}>
-          <div class="thumb" style={`background:${p.intencion ? 'var(--sage-pale)' : 'var(--gold-pale)'}`}>
-            {p.intencion && <div class="intent-chip">{p.intencion}</div>}
-            {p.imagen ? (
-              <img src={p.imagen} alt={p.nombre} loading="lazy" class="main-img" />
-            ) : (
-              <svg viewBox="0 0 24 24" fill="none" stroke={p.intencion ? '#4E5A38' : '#8a6f3a'} stroke-width="1.3" set:html={p.intencion ? intentIcons[p.intencion] : '<circle cx="12" cy="12" r="8"/>'}></svg>
-            )}
-          </div>
+    <div class="count-row">
+      <p class="count-line" id="countLine">{productos.length} piezas</p>
+      <button type="button" class="reset-filters" id="resetFilters" hidden>Limpiar filtros</button>
+    </div>
+
+    <div class="grid" id="grid" data-wa={SITE.whatsappNumber} data-site={SITE.url}>
+      {productos.map((p, index) => (
+        <article
+          class="card"
+          data-order={index}
+          data-price={p.precioNum}
+          data-cat={[p.categoria, ...(p.tags || [])].join(' ')}
+          data-intent={p.intencion || ''}
+          data-search={`${p.nombre} ${p.descripcion} ${p.intencion || ''} ${getIntentLabel(p.intencion) || ''} ${p.categoria}`.toLowerCase()}
+        >
+          <a class="thumb" href={`/productos/${p.slug}`}>
+            {p.intencion && <span class="intent-chip">{getIntentLabel(p.intencion)}</span>}
+            <img src={p.imagen} alt={p.nombre} loading="lazy" class="main-img" />
+          </a>
+
           {p.galeria && p.galeria.length > 0 && (
-            <div class="thumb-dots">
-              <button class="dot active" data-img={p.imagen} style={`background-image:url(${p.imagen})`}></button>
-              {p.galeria.map(img => (
-                <button class="dot" data-img={img} style={`background-image:url(${img})`}></button>
+            <div class="thumb-dots" aria-label={`Vistas de ${p.nombre}`}>
+              <button
+                type="button"
+                class="dot active"
+                data-img={p.imagen}
+                style={`background-image:url(${p.imagen})`}
+                aria-label={`Vista 1 de ${p.nombre}`}
+              ></button>
+              {p.galeria.map((img, gIdx) => (
+                <button
+                  type="button"
+                  class="dot"
+                  data-img={img}
+                  style={`background-image:url(${img})`}
+                  aria-label={`Vista ${gIdx + 2} de ${p.nombre}`}
+                ></button>
               ))}
             </div>
           )}
+
           <div class="card-body">
-            <div class="card-cat">{catLabels[p.categoria] || p.categoria}</div>
-            <p class="card-name">{p.nombre}</p>
+            <div class="card-cat">{CAT_LABELS[p.categoria] || p.categoria}</div>
+            <h2 class="card-name">
+              <a href={`/productos/${p.slug}`}>{p.nombre}</a>
+            </h2>
             <p class="card-desc">{p.descripcion}</p>
             <div class="card-footer">
               <span class="card-price">{p.precio}</span>
-              <button class="card-btn" data-nombre={p.nombre}>Consultar</button>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="bag-btn"
+                  data-bag-slug={p.slug}
+                  data-bag-nombre={p.nombre}
+                  data-bag-precio={p.precio}
+                  data-bag-num={p.precioNum}
+                  title="Agregar a mi consulta múltiple"
+                  aria-label={`Agregar ${p.nombre} a mi consulta`}
+                >
+                  + Lista
+                </button>
+                <button
+                  type="button"
+                  class="card-btn"
+                  data-nombre={p.nombre}
+                  data-precio={p.precio}
+                  data-slug={p.slug}
+                >
+                  Consultar
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </article>
       ))}
     </div>
-    <div class="empty-state" id="emptyState" style="display:none;">No encontramos piezas con esa búsqueda.</div>
+    <div class="empty-state" id="emptyState" hidden>
+      <p>No encontramos piezas con esos filtros.</p>
+      <button type="button" class="btn-outline" id="emptyReset">Ver todas las piezas</button>
+    </div>
   </div>
 </Layout>
 
 <script>
   const catRail = document.getElementById('catRail');
+  const intentRail = document.getElementById('intentRail');
   const searchInput = document.getElementById('searchInput');
+  const sortSelect = document.getElementById('sortSelect');
+  const grid = document.getElementById('grid');
   const cards = Array.from(document.querySelectorAll('#grid .card'));
   const countLine = document.getElementById('countLine');
   const emptyState = document.getElementById('emptyState');
+  const resetBtn = document.getElementById('resetFilters');
+  const emptyReset = document.getElementById('emptyReset');
+
   let activeCat = 'todos';
+  let activeIntent = 'todas';
   let query = '';
+  let sortMode = 'default';
+
+  function syncUrl() {
+    const url = new URL(window.location.href);
+    if (activeCat !== 'todos') url.searchParams.set('categoria', activeCat);
+    else url.searchParams.delete('categoria');
+    if (activeIntent !== 'todas') url.searchParams.set('intencion', activeIntent);
+    else url.searchParams.delete('intencion');
+    window.history.replaceState({}, '', url);
+  }
+
+  function applySort() {
+    const sorted = [...cards].sort((a, b) => {
+      if (sortMode === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+      if (sortMode === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+      return Number(a.dataset.order) - Number(b.dataset.order);
+    });
+    sorted.forEach((card) => grid.appendChild(card));
+  }
 
   function applyFilter() {
     let visible = 0;
-    cards.forEach(card => {
+    const q = query.trim().toLowerCase();
+    cards.forEach((card) => {
       const catOk = activeCat === 'todos' || card.dataset.cat.split(' ').includes(activeCat);
-      const q = query.trim().toLowerCase();
+      const intentOk = activeIntent === 'todas' || card.dataset.intent === activeIntent;
       const qOk = !q || card.dataset.search.includes(q);
-      const show = catOk && qOk;
+      const show = catOk && intentOk && qOk;
       card.style.display = show ? '' : 'none';
       if (show) visible++;
     });
+
     countLine.textContent = visible + (visible === 1 ? ' pieza' : ' piezas');
-    emptyState.style.display = visible === 0 ? 'block' : 'none';
+    emptyState.hidden = visible !== 0;
+    const hasFilters = activeCat !== 'todos' || activeIntent !== 'todas' || q.length > 0;
+    if (resetBtn) resetBtn.hidden = !hasFilters;
+    syncUrl();
   }
 
-  catRail.addEventListener('click', e => {
+  function setCategory(catKey) {
+    activeCat = catKey;
+    document.querySelectorAll('#catRail .cat-item').forEach((b) => {
+      b.classList.toggle('active', b.dataset.cat === catKey);
+    });
+  }
+
+  function setIntent(intentKey) {
+    activeIntent = intentKey;
+    document.querySelectorAll('#intentRail .intent-pill').forEach((b) => {
+      b.classList.toggle('active', b.dataset.intent === intentKey);
+    });
+  }
+
+  function resetAll() {
+    setCategory('todos');
+    setIntent('todas');
+    query = '';
+    if (searchInput) searchInput.value = '';
+    sortMode = 'default';
+    if (sortSelect) sortSelect.value = 'default';
+    applySort();
+    applyFilter();
+  }
+
+  // Leer filtros iniciales desde la URL (ej. /productos?intencion=proteccion)
+  const params = new URLSearchParams(window.location.search);
+  const urlCat = params.get('categoria');
+  const urlIntent = params.get('intencion');
+  if (urlCat && document.querySelector(`#catRail [data-cat="${urlCat}"]`)) {
+    setCategory(urlCat);
+  }
+  if (urlIntent && document.querySelector(`#intentRail [data-intent="${urlIntent}"]`)) {
+    setIntent(urlIntent);
+  }
+  if (urlCat || urlIntent) {
+    applyFilter();
+  }
+
+  catRail.addEventListener('click', (e) => {
     const btn = e.target.closest('.cat-item');
     if (!btn) return;
-    document.querySelectorAll('.cat-item').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeCat = btn.dataset.cat;
+    setCategory(btn.dataset.cat);
     applyFilter();
   });
 
-  searchInput.addEventListener('input', e => {
+  intentRail.addEventListener('click', (e) => {
+    const btn = e.target.closest('.intent-pill');
+    if (!btn) return;
+    setIntent(btn.dataset.intent);
+    applyFilter();
+  });
+
+  searchInput.addEventListener('input', (e) => {
     query = e.target.value;
     applyFilter();
   });
 
-  document.getElementById('grid').addEventListener('click', e => {
+  sortSelect.addEventListener('change', (e) => {
+    sortMode = e.target.value;
+    applySort();
+  });
+
+  if (resetBtn) resetBtn.addEventListener('click', resetAll);
+  if (emptyReset) emptyReset.addEventListener('click', resetAll);
+
+  function refreshBagButtons() {
+    if (!window.kindiBag) return;
+    document.querySelectorAll('.bag-btn').forEach((btn) => {
+      const active = window.kindiBag.has(btn.dataset.bagSlug);
+      btn.classList.toggle('in-bag', active);
+      btn.textContent = active ? '✓ En lista' : '+ Lista';
+    });
+  }
+
+  grid.addEventListener('click', (e) => {
     const dot = e.target.closest('.dot');
     if (dot) {
       const card = dot.closest('.card');
       const img = card.querySelector('.main-img');
       if (img) img.src = dot.dataset.img;
-      card.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+      card.querySelectorAll('.dot').forEach((d) => d.classList.remove('active'));
       dot.classList.add('active');
       return;
     }
+
+    const bagBtn = e.target.closest('.bag-btn');
+    if (bagBtn && window.kindiBag) {
+      window.kindiBag.toggle({
+        slug: bagBtn.dataset.bagSlug,
+        nombre: bagBtn.dataset.bagNombre,
+        precio: bagBtn.dataset.bagPrecio,
+        precioNum: Number(bagBtn.dataset.bagNum) || 0,
+      });
+      refreshBagButtons();
+      return;
+    }
+
     const btn = e.target.closest('.card-btn');
     if (!btn) return;
-    const msg = 'Hola, me interesa la pieza ' + btn.dataset.nombre;
-    window.open('https://wa.me/573197079603?text=' + encodeURIComponent(msg), '_blank');
+    const wa = grid.dataset.wa || '573197079603';
+    const site = grid.dataset.site || window.location.origin;
+    const link = `${site}/productos/${btn.dataset.slug}`;
+    const msg = `Hola Kindi, me interesa la pieza "${btn.dataset.nombre}" (${btn.dataset.precio}).\n${link}`;
+    window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   });
+
+  window.addEventListener('kindi:bag-updated', refreshBagButtons);
+  refreshBagButtons();
 </script>

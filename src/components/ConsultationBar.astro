@@ -1,0 +1,141 @@
+---
+import { SITE } from '../data/site';
+---
+<div class="consult-bar" id="consultBar" data-wa={SITE.whatsappNumber} hidden>
+  <div class="consult-bar-inner">
+    <button type="button" class="consult-toggle" id="consultToggle" aria-expanded="false">
+      <span class="consult-count" id="consultCount">0</span>
+      <span class="consult-summary" id="consultSummary">Tu consulta</span>
+    </button>
+    <div class="consult-actions">
+      <button type="button" class="consult-clear" id="consultClear" title="Vaciar lista">Vaciar</button>
+      <a href="#" target="_blank" rel="noopener" class="consult-send" id="consultSend">
+        Enviar por WhatsApp
+      </a>
+    </div>
+  </div>
+  <div class="consult-panel" id="consultPanel" hidden>
+    <ul class="consult-list" id="consultList"></ul>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'kindi_consult_bag_v1';
+  const bar = document.getElementById('consultBar');
+  const countEl = document.getElementById('consultCount');
+  const summaryEl = document.getElementById('consultSummary');
+  const sendBtn = document.getElementById('consultSend');
+  const clearBtn = document.getElementById('consultClear');
+  const toggleBtn = document.getElementById('consultToggle');
+  const panel = document.getElementById('consultPanel');
+  const listEl = document.getElementById('consultList');
+
+  function getBag() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveBag(items) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {}
+    window.dispatchEvent(new CustomEvent('kindi:bag-updated', { detail: items }));
+  }
+
+  window.kindiBag = {
+    get: getBag,
+    toggle(item) {
+      const bag = getBag();
+      const exists = bag.findIndex((x) => x.slug === item.slug);
+      if (exists >= 0) {
+        bag.splice(exists, 1);
+      } else {
+        bag.push(item);
+      }
+      saveBag(bag);
+      return exists < 0;
+    },
+    has(slug) {
+      return getBag().some((x) => x.slug === slug);
+    },
+    remove(slug) {
+      const bag = getBag().filter((x) => x.slug !== slug);
+      saveBag(bag);
+    },
+    clear() {
+      saveBag([]);
+    },
+  };
+
+  function formatCOP(n) {
+    return '$' + n.toLocaleString('es-CO');
+  }
+
+  function renderBag() {
+    if (!bar) return;
+    const bag = getBag();
+    if (bag.length === 0) {
+      bar.hidden = true;
+      if (panel) panel.hidden = true;
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      return;
+    }
+
+    bar.hidden = false;
+    const total = bag.reduce((acc, item) => acc + (Number(item.precioNum) || 0), 0);
+    if (countEl) countEl.textContent = String(bag.length);
+    if (summaryEl) {
+      const label = bag.length === 1 ? '1 pieza' : `${bag.length} piezas`;
+      summaryEl.textContent = total > 0 ? `${label} · ${formatCOP(total)}` : label;
+    }
+
+    if (listEl) {
+      listEl.innerHTML = bag
+        .map(
+          (item) => `
+        <li>
+          <span><strong>${item.nombre}</strong> <em>${item.precio}</em></span>
+          <button type="button" class="consult-remove" data-remove="${item.slug}" aria-label="Quitar ${item.nombre}">×</button>
+        </li>`
+        )
+        .join('');
+    }
+
+    if (sendBtn) {
+      const lines = bag.map((item) => `• ${item.nombre} (${item.precio})`).join('\n');
+      const totalLine = total > 0 ? `\nTotal aproximado: ${formatCOP(total)}` : '';
+      const msg = `Hola Kindi, me gustaría consultar disponibilidad de estas piezas:\n${lines}${totalLine}`;
+      const wa = bar.dataset.wa || '573197079603';
+      sendBtn.setAttribute('href', `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`);
+    }
+  }
+
+  if (toggleBtn && panel) {
+    toggleBtn.addEventListener('click', () => {
+      const willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      toggleBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      window.kindiBag.clear();
+    });
+  }
+
+  if (listEl) {
+    listEl.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-remove]');
+      if (!target) return;
+      window.kindiBag.remove(target.getAttribute('data-remove'));
+    });
+  }
+
+  window.addEventListener('kindi:bag-updated', renderBag);
+  renderBag();
+</script>

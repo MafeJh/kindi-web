@@ -1,0 +1,233 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {
+  SITE,
+  INTENCIONES,
+  CAT_LABELS,
+  getVisibleProducts,
+  getIntentLabel,
+  whatsappUrl,
+  type ProductoConSlug,
+} from '../../data/site';
+
+export function getStaticPaths() {
+  const productos = getVisibleProducts();
+  return productos.map((producto) => ({
+    params: { slug: producto.slug },
+    props: { producto, todos: productos },
+  }));
+}
+
+interface Props {
+  producto: ProductoConSlug;
+  todos: ProductoConSlug[];
+}
+
+const { producto, todos } = Astro.props;
+const todasLasFotos = [producto.imagen, ...(producto.galeria || [])];
+const intentInfo = producto.intencion ? INTENCIONES[producto.intencion] : null;
+const productUrl = `${SITE.url}/productos/${producto.slug}`;
+const waHref = whatsappUrl(
+  `Hola Kindi, me interesa la pieza "${producto.nombre}" (${producto.precio}).\n${productUrl}`
+);
+
+// Productos relacionados: misma intención primero, luego misma categoría
+const relacionados = todos
+  .filter((p) => p.slug !== producto.slug)
+  .sort((a, b) => {
+    const scoreA =
+      (producto.intencion && a.intencion === producto.intencion ? 2 : 0) +
+      (a.categoria === producto.categoria ? 1 : 0);
+    const scoreB =
+      (producto.intencion && b.intencion === producto.intencion ? 2 : 0) +
+      (b.categoria === producto.categoria ? 1 : 0);
+    return scoreB - scoreA;
+  })
+  .slice(0, 4);
+---
+<Layout
+  title={`${producto.nombre} · ${SITE.name}`}
+  description={`${producto.descripcion} Precio: ${producto.precio}. Envíos desde Sabaneta y Medellín a toda Colombia.`}
+  current="productos"
+  ogImage={producto.imagen}
+>
+  <div class="wrap product-detail-wrap">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a>
+      <span aria-hidden="true">/</span>
+      <a href="/productos">Productos</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/productos?categoria=${producto.categoria}`}>
+        {CAT_LABELS[producto.categoria] || producto.categoria}
+      </a>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="detail-media">
+        <div class="detail-main-photo">
+          {intentInfo && <span class="intent-chip">{intentInfo.label}</span>}
+          <img id="detailMainImg" src={producto.imagen} alt={producto.nombre} />
+        </div>
+
+        {todasLasFotos.length > 1 && (
+          <div class="detail-thumbs" id="detailThumbs" aria-label="Galería de fotos">
+            {todasLasFotos.map((img, i) => (
+              <button
+                type="button"
+                class={`detail-thumb ${i === 0 ? 'active' : ''}`}
+                data-img={img}
+                aria-label={`Ver foto ${i + 1} de ${producto.nombre}`}
+              >
+                <img src={img} alt={`${producto.nombre} - vista ${i + 1}`} loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div class="detail-info">
+        <p class="card-cat">{CAT_LABELS[producto.categoria] || producto.categoria}</p>
+        <h1 class="detail-title">{producto.nombre}</h1>
+        <p class="detail-price">{producto.precio}</p>
+        <p class="detail-desc">{producto.descripcion}</p>
+
+        {intentInfo && (
+          <div class="detail-intent-box">
+            <span class="detail-intent-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" set:html={intentInfo.icon}></svg>
+            </span>
+            <div>
+              <p class="detail-intent-label">Intención · {intentInfo.label}</p>
+              <p class="detail-intent-sub">{intentInfo.subtitle}</p>
+            </div>
+          </div>
+        )}
+
+        <div class="detail-actions">
+          <a class="btn-primary detail-wa" href={waHref} target="_blank" rel="noopener">
+            Consultar por WhatsApp
+          </a>
+          <button
+            type="button"
+            class="btn-outline"
+            id="detailBagBtn"
+            data-bag-slug={producto.slug}
+            data-bag-nombre={producto.nombre}
+            data-bag-precio={producto.precio}
+            data-bag-num={producto.precioNum}
+          >
+            + Agregar a mi consulta
+          </button>
+        </div>
+
+        <button type="button" class="share-link-btn" id="copyProductLink" data-url={productUrl}>
+          Copiar enlace de esta pieza
+        </button>
+
+        <div class="detail-accordions">
+          <details open>
+            <summary>Envíos y entregas</summary>
+            <p>
+              <strong>Sabaneta y Medellín:</strong> {SITE.envios.local}<br />
+              <strong>Resto de Colombia:</strong> {SITE.envios.nacional}<br />
+              <strong>Costo de envío:</strong> {SITE.envios.politica}
+            </p>
+          </details>
+          <details>
+            <summary>Cuidados de tu pieza</summary>
+            <p>
+              Evita el contacto directo con perfumes, cremas, agua de mar o piscina para conservar el brillo del baño dorado. Guarda tu accesorio en un lugar seco y limpia tus cuarzos con humo de incienso, palo santo o selenita.
+            </p>
+          </details>
+          <details>
+            <summary>Cómo confirmar tu pedido</summary>
+            <p>
+              Escríbenos por WhatsApp para confirmar disponibilidad. Aceptamos Nequi, Bancolombia y Llave. <a href="/como-comprar" class="inline-link">Ver paso a paso →</a>
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    {relacionados.length > 0 && (
+      <section class="related-section" aria-labelledby="relacionados-heading">
+        <div class="section-head-row">
+          <h2 id="relacionados-heading" class="section-title" style="text-align:left;margin:0;font-size:30px;">
+            También te puede acompañar
+          </h2>
+          <a class="text-link" href="/productos">Ver catálogo →</a>
+        </div>
+        <div class="grid">
+          {relacionados.map((p) => (
+            <article class="card">
+              <a class="thumb" href={`/productos/${p.slug}`}>
+                {p.intencion && <span class="intent-chip">{getIntentLabel(p.intencion)}</span>}
+                <img src={p.imagen} alt={p.nombre} loading="lazy" class="main-img" />
+              </a>
+              <div class="card-body">
+                <div class="card-cat">{CAT_LABELS[p.categoria] || p.categoria}</div>
+                <h3 class="card-name">
+                  <a href={`/productos/${p.slug}`}>{p.nombre}</a>
+                </h3>
+                <div class="card-footer" style="margin-top:auto;">
+                  <span class="card-price">{p.precio}</span>
+                  <a class="card-btn" href={`/productos/${p.slug}`}>Ver pieza</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>
+
+<script>
+  const mainImg = document.getElementById('detailMainImg');
+  const thumbs = document.getElementById('detailThumbs');
+  if (thumbs && mainImg) {
+    thumbs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.detail-thumb');
+      if (!btn) return;
+      mainImg.src = btn.dataset.img;
+      thumbs.querySelectorAll('.detail-thumb').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  }
+
+  const copyBtn = document.getElementById('copyProductLink');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const url = copyBtn.dataset.url || window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        copyBtn.textContent = '¡Enlace copiado!';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copiar enlace de esta pieza';
+        }, 2000);
+      } catch {}
+    });
+  }
+
+  const bagBtn = document.getElementById('detailBagBtn');
+  function syncDetailBag() {
+    if (!bagBtn || !window.kindiBag) return;
+    const active = window.kindiBag.has(bagBtn.dataset.bagSlug);
+    bagBtn.classList.toggle('in-bag', active);
+    bagBtn.textContent = active ? '✓ En tu lista de consulta' : '+ Agregar a mi consulta';
+  }
+  if (bagBtn) {
+    bagBtn.addEventListener('click', () => {
+      if (!window.kindiBag) return;
+      window.kindiBag.toggle({
+        slug: bagBtn.dataset.bagSlug,
+        nombre: bagBtn.dataset.bagNombre,
+        precio: bagBtn.dataset.bagPrecio,
+        precioNum: Number(bagBtn.dataset.bagNum) || 0,
+      });
+      syncDetailBag();
+    });
+  }
+  window.addEventListener('kindi:bag-updated', syncDetailBag);
+  syncDetailBag();
+</script>

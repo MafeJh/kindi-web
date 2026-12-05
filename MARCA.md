@@ -48,6 +48,7 @@ Guía viva para mantener coherencia total entre el sitio web (`kindi-web`), la f
 - **Ubicación**: Sabaneta y Medellín, Antioquia.
 - **Entregas locales**: Sabaneta y Medellín por Uber o DiDi.
 - **Envíos nacionales**: Resto de Colombia por Interrapidísimo y mensajería aliada.
+- **Costo de envío**: Corre por cuenta del cliente. En compras superiores a \$150.000, el envío es gratis.
 - **Canales**:
   - WhatsApp: `319 707 9603`
   - Instagram: `@soplo_de_kindi`

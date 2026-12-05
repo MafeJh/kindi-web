@@ -33,6 +33,7 @@ export const SITE = {
   envios: {
     local: 'Entregas en Sabaneta y Medellín por Uber o DiDi.',
     nacional: 'Envíos al resto de Colombia por Interrapidísimo y mensajería aliada.',
+    politica: 'El envío corre por cuenta del cliente. En compras superiores a $150.000, el envío es gratis.',
   },
   mediosDePago: [
     {

@@ -33,8 +33,8 @@ Guía viva para mantener coherencia total entre el sitio web (`kindi-web`), la f
 - **Títulos y frases emocionales**: *Cormorant Garamond* (Medium / SemiBold / Italic)
 - **Textos, botones y carruseles**: *Jost* (Light / Regular / Medium)
 
-### Logo fijo
-- **Estado**: *Pendiente de decisión final* (se mantiene el colibrí actual en el header mientras definimos la versión oficial).
+### Logo
+- **Logo actual en web**: `public/images/logo-kindi.jpg` (integrado en header, footer y favicon).
 
 ### Fotografía estándar
 - **Proporción**: `4:5` (vertical, ideal tanto para el catálogo web como para el feed de Instagram).

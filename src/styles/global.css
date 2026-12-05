@@ -90,14 +90,16 @@ img {
 .logo-link {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   text-decoration: none;
 }
 
-.logo-link svg {
-  width: 28px;
-  height: 28px;
-  stroke: var(--forest);
+.logo-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line);
   flex-shrink: 0;
 }
 
@@ -1461,9 +1463,11 @@ img {
 }
 
 .pay-value {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 19px;
-  font-weight: 600;
+  font-family: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
   color: var(--forest);
   margin: 0;
 }
@@ -1677,6 +1681,16 @@ img {
   flex-direction: column;
   align-items: center;
   gap: 20px;
+}
+
+.footer-logo-img {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 10px;
+  border: 2px solid rgba(194, 154, 79, 0.55);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
 }
 
 .footer-logo {
